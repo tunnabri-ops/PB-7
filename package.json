@@ -1,0 +1,27 @@
+{
+  "name": "pb-7",
+  "version": "1.0.0",
+  "description": "Agent plugin bundle toolkit: scaffold, validate, pack, install and catalogue plugin bundles for AI coding agents. Local only, zero dependencies, never executes plugin code.",
+  "main": "src/pb7.js",
+  "bin": {
+    "pb7": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js serve",
+    "demo": "node src/cli.js demo"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "plugins",
+    "skills",
+    "mcp",
+    "validator",
+    "catalog",
+    "coding-agents"
+  ]
+}
