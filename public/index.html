@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PB-7 Studio — agent plugin bundle toolkit</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1a1d21; --muted: #5b6470;
+    --border: #dde1e6; --accent: #2456c8; --accent-text: #ffffff;
+    --error: #b3261e; --warning: #8a5a00; --ok: #1c6b3a;
+    --error-bg: #fdecea; --warning-bg: #fff4e0; --ok-bg: #e6f4ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171b; --surface: #1d2127; --text: #e8eaed; --muted: #9aa3ae;
+      --border: #30363f; --accent: #6b93e8; --accent-text: #0d1526;
+      --error: #f2b8b5; --warning: #f5cf8a; --ok: #8fd3ab;
+      --error-bg: #3a2321; --warning-bg: #3a2f1c; --ok-bg: #1e3327;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { border-bottom: 1px solid var(--border); background: var(--surface); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 22px; padding-bottom: 18px; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  h1 .mark { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main .wrap { padding-top: 24px; padding-bottom: 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { main .wrap { grid-template-columns: 1fr; } }
+  section { background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; }
+  h2 { margin: 0 0 6px; font-size: 16px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  textarea, input[type="search"] { width: 100%; padding: 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text);
+    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  input[type="search"] { font-family: inherit; font-size: 14px; }
+  textarea { min-height: 240px; resize: vertical; }
+  button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--accent-text); font: inherit;
+    font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  .score { display: inline-block; margin: 14px 0 8px; padding: 3px 12px;
+    border-radius: 999px; font-weight: 700; font-size: 14px; }
+  .score.ok { background: var(--ok-bg); color: var(--ok); }
+  .score.bad { background: var(--error-bg); color: var(--error); }
+  ul.findings, ul.catalog { list-style: none; margin: 8px 0 0; padding: 0; }
+  ul.findings li { padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13.5px; }
+  ul.findings li.error { background: var(--error-bg); }
+  ul.findings li.warning { background: var(--warning-bg); }
+  ul.findings .sev { font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+  ul.findings li.error .sev { color: var(--error); }
+  ul.findings li.warning .sev { color: var(--warning); }
+  ul.findings code { font-size: 12px; color: var(--muted); }
+  .plugin { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .plugin h3 { margin: 0; font-size: 15px; }
+  .plugin h3 .version { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .plugin p { margin: 4px 0; color: var(--muted); font-size: 13.5px; }
+  .tags { margin-top: 6px; }
+  .tag { display: inline-block; padding: 1px 8px; margin: 0 4px 4px 0; border: 1px solid var(--border);
+    border-radius: 999px; font-size: 12px; color: var(--muted); }
+  .badge { float: right; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.bad { background: var(--error-bg); color: var(--error); }
+  .reason { font-size: 13px; color: var(--muted); font-style: italic; }
+  .empty { color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; padding-bottom: 28px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="mark">PB-7</span> Studio</h1>
+    <p>Validate agent plugin manifests and browse the bundled example catalog. Local only — plugin code is never executed.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section aria-labelledby="validate-heading">
+      <h2 id="validate-heading">Validate a manifest</h2>
+      <p class="hint">Paste a <code>plugin.json</code> manifest. This is a schema check (slug, semver, components, path safety, secret scan); use <code>pb7 validate &lt;folder&gt;</code> for the full bundle check.</p>
+      <textarea id="manifest" spellcheck="false" aria-label="plugin.json manifest">{
+  "name": "my-plugin",
+  "version": "0.1.0",
+  "description": "A plugin bundle for AI coding agents.",
+  "author": "Plugin Author",
+  "license": "MIT",
+  "keywords": ["agent", "plugin"],
+  "components": {
+    "skills": ["skills/my-plugin"],
+    "agents": ["agents/helper.md"],
+    "commands": ["commands/run.md"],
+    "mcp": "mcp.json"
+  }
+}</textarea>
+      <button id="validate" type="button">Validate manifest</button>
+      <div id="result" aria-live="polite"></div>
+    </section>
+    <section aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Example catalog</h2>
+      <p class="hint">Bundled example plugins with their validation scores. Search by keyword or describe the task you need help with.</p>
+      <input id="search" type="search" placeholder="Search, e.g. code review or release notes" aria-label="Search the example catalog">
+      <ul class="catalog" id="catalog"></ul>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">PB-7 runs on 127.0.0.1 only and is not a hosted service. Scores deduct 15 per error and 5 per warning.</div>
+</footer>
+<script>
+  const resultEl = document.getElementById('result');
+  const catalogEl = document.getElementById('catalog');
+  const searchEl = document.getElementById('search');
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  async function validate() {
+    const manifestText = document.getElementById('manifest').value;
+    const response = await fetch('/api/validate-manifest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ manifestText }),
+    });
+    const data = await response.json();
+    const findings = data.findings.length
+      ? '<ul class="findings">' + data.findings.map((f) =>
+          '<li class="' + f.severity + '"><span class="sev">' + f.severity + '</span> ' +
+          escapeHtml(f.message) + ' <code>' + escapeHtml(f.code) + '</code></li>').join('') + '</ul>'
+      : '<p class="empty">No findings. This manifest passes the schema check.</p>';
+    resultEl.innerHTML =
+      '<span class="score ' + (data.ok ? 'ok' : 'bad') + '">Score ' + data.score + '/100</span>' + findings;
+  }
+
+  function renderCatalog(plugins) {
+    if (!plugins.length) {
+      catalogEl.innerHTML = '<li class="empty">No plugins match.</li>';
+      return;
+    }
+    catalogEl.innerHTML = plugins.map((p) => {
+      const components = [
+        ...p.components.skills.map((n) => 'skill: ' + n),
+        ...p.components.agents.map((n) => 'agent: ' + n),
+        ...p.components.commands.map((n) => 'command: ' + n),
+        ...p.components.mcpServers.map((n) => 'mcp: ' + n),
+      ];
+      return '<li class="plugin">' +
+        '<span class="badge ' + (p.ok ? 'ok' : 'bad') + '">' + p.score + '/100</span>' +
+        '<h3>' + escapeHtml(p.name) + ' <span class="version">' + escapeHtml(p.version || '') + '</span></h3>' +
+        '<p>' + escapeHtml(p.description) + '</p>' +
+        (p.reason ? '<p class="reason">' + escapeHtml(p.reason) + '</p>' : '') +
+        '<div class="tags">' +
+          (p.keywords || []).map((k) => '<span class="tag">' + escapeHtml(k) + '</span>').join('') +
+          components.map((c) => '<span class="tag">' + escapeHtml(c) + '</span>').join('') +
+        '</div></li>';
+    }).join('');
+  }
+
+  let searchTimer;
+  async function refreshCatalog() {
+    const query = searchEl.value.trim();
+    const url = query ? '/api/search?q=' + encodeURIComponent(query) : '/api/catalog';
+    const response = await fetch(url);
+    const data = await response.json();
+    renderCatalog(query ? data.results : data.plugins);
+  }
+
+  document.getElementById('validate').addEventListener('click', validate);
+  searchEl.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refreshCatalog, 200);
+  });
+  validate();
+  refreshCatalog();
+</script>
+</body>
+</html>
