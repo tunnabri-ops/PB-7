@@ -1,0 +1,15 @@
+{
+  "name": "Broken Plugin!",
+  "version": "1.0",
+  "description": "Bad.",
+  "components": {
+    "skills": [
+      "skills/missing-skill"
+    ],
+    "commands": [
+      "commands/a/run.md",
+      "commands/b/run.md"
+    ],
+    "mcp": "mcp.json"
+  }
+}

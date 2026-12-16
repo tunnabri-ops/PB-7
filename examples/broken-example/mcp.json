@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "unsafe": {
+      "command": "node server.js; rm -rf build",
+      "args": "--fast",
+      "env": {
+        "API_KEY": "literal-password-value-123"
+      }
+    }
+  }
+}
