@@ -1,0 +1,25 @@
+{
+  "name": "code-review-helper",
+  "version": "1.2.0",
+  "description": "Structured code review checklists, a reviewer agent and a review command for AI coding agents.",
+  "author": "PB-7 contributors",
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "quality",
+    "checklist",
+    "review"
+  ],
+  "components": {
+    "skills": [
+      "skills/code-review"
+    ],
+    "agents": [
+      "agents/reviewer.md"
+    ],
+    "commands": [
+      "commands/review.md"
+    ],
+    "mcp": "mcp.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "review-tools": {
+      "command": "node",
+      "args": [
+        "server.js"
+      ],
+      "env": {
+        "REVIEW_API_KEY": "${REVIEW_API_KEY}"
+      }
+    }
+  }
+}
